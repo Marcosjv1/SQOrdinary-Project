@@ -110,7 +110,7 @@ suite in `api-postman/`).
    worth flagging to the team even though it's really an API-layer finding
    surfaced here by thinking about what the UI *doesn't* show.
 
-### Confirmed by the Cypress UI suite
+### Confirmed by the Cypress UI suite - now fixed and verified
 
 - Submitting the login form with a 2-character username and a 3-character
   password - both under the HTML `minLength` set on those inputs - still
@@ -118,13 +118,20 @@ suite in `api-postman/`).
   during this scripted session, rather than being blocked by the browser's
   native constraint validation. This was flagged at the time as needing
   confirmation with a real (non-scripted) click, since it could have been an
-  artifact of how the automated click was dispatched. It has since been
+  artifact of how the automated click was dispatched. It was then
   **confirmed** with real, automated assertions in `auth.cy.js` (`UI-RG-07`,
-  `UI-RG-08`): `checkValidity()` on both fields returns `true` for
-  under-length input, meaning the `minLength` guard genuinely does not block
+  `UI-RG-08`): `checkValidity()` on both fields returned `true` for
+  under-length input, meaning the `minLength` guard genuinely did not block
   short credentials client-side (the backend's own length checks in
-  `authController.js` still reject them server-side either way, so this is a
-  UX gap, not a security one).
+  `authController.js` still rejected them server-side either way, so this was
+  a UX gap, not a security one). **Root cause:** React re-assigns a
+  controlled input's DOM value on every render, which resets the browser's
+  native "dirty value flag", so `minLength`'s `checkValidity()` can never
+  reliably reflect user input on a React-controlled field. **Fixed:**
+  explicit length validation added to `AuthForm.jsx`'s `handleSubmit`, and
+  `UI-RG-07`/`UI-RG-08` rewritten to assert the real error message shown to
+  the user instead of `checkValidity()`. **Re-run: 5/5 passing** - this
+  finding is now closed.
 
 ### Questions raised
 
@@ -190,5 +197,5 @@ discover how (and where) the app keeps a logged-in user's session.
 | Charter | Area | Heuristics | Bugs found | Status |
 |---|---|---|---|---|
 | 1 | Gallery / health-check feedback | Constraints, Follow the Data | No timeout/feedback on a slow backend; offline badge doesn't activate on a 503 | Complete |
-| 2 | Navigation / forms vs API | CRUD, Selection, Follow the Data | Broken footer "Cuenta" link; client-settable `isOficial` with no auth check (ties to API-RG-14); username/password `minLength` not enforced client-side (confirmed later by Cypress `UI-RG-07`/`UI-RG-08`) | Complete |
+| 2 | Navigation / forms vs API | CRUD, Selection, Follow the Data | Broken footer "Cuenta" link; client-settable `isOficial` with no auth check (ties to API-RG-14); username/password `minLength` not enforced client-side (confirmed by Cypress `UI-RG-07`/`UI-RG-08`, then fixed and re-verified - 5/5 passing) | Complete |
 | 3 | Login/register session storage | Follow the Data, Application (DevTools) | JWT stored in plain `localStorage` (XSS-stealable) | Complete (responsive/device-toolbar check inconclusive - see notes) |

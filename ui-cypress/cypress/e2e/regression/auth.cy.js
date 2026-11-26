@@ -29,21 +29,13 @@ describe('Regression - authentication', () => {
     AuthPage.errorMessage().should('contain.text', 'Credenciales inválidas');
   });
 
-  it('UI-RG-07: the username field rejects fewer than 3 characters (native boundary)', () => {
-    AuthPage.switchToLogin();
-    cy.get('[data-cy="auth-username-input"]').type('ab');
-    cy.get('[data-cy="auth-password-input"]').type('secret123');
-    cy.get('[data-cy="auth-username-input"]').then(($el) => {
-      expect($el[0].checkValidity()).to.eq(false);
-    });
+  it('UI-RG-07: the username field rejects fewer than 3 characters (client-side validation)', () => {
+    AuthPage.switchToLogin().fillCredentials('ab', 'secret123').submit();
+    AuthPage.errorMessage().should('contain.text', 'usuario debe tener al menos 3 caracteres');
   });
 
-  it('UI-RG-08: the password field rejects fewer than 6 characters (native boundary)', () => {
-    AuthPage.switchToLogin();
-    cy.get('[data-cy="auth-username-input"]').type('marcos_qa');
-    cy.get('[data-cy="auth-password-input"]').type('abc');
-    cy.get('[data-cy="auth-password-input"]').then(($el) => {
-      expect($el[0].checkValidity()).to.eq(false);
-    });
+  it('UI-RG-08: the password field rejects fewer than 6 characters (client-side validation)', () => {
+    AuthPage.switchToLogin().fillCredentials('marcos_qa', 'abc').submit();
+    AuthPage.errorMessage().should('contain.text', 'contraseña debe tener al menos 6 caracteres');
   });
 });
