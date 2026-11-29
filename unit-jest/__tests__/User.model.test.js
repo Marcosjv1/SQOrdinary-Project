@@ -1,6 +1,6 @@
-jest.mock('bcrypt');
+jest.mock('bcryptjs');
 
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const User = require('../src/models/User');
 
 describe('User model - Smoke', () => {
